@@ -1,12 +1,19 @@
-"""Generuje mapky souhvězdí (SVG bez popisků) z dat d3-celestial (BSD, (c) Olaf Frohn).
-Použití: python3 generuj_mapy.py <slozka_s_daty_d3celestial> <souhvezdi.json> <vystupni_slozka>
-Data: https://github.com/ofrohn/d3-celestial/tree/master/data (stars.6.json, constellations.lines.json)
+"""Generuje mapky souhvězdí (SVG bez popisků).
+Hvězdy: d3-celestial (BSD, (c) Olaf Frohn), https://github.com/ofrohn/d3-celestial/tree/master/data
+        soubory stars.6.json (kreslené hvězdy) a stars.8.json (poloha hvězd ve spojnicích).
+Spojnice: Stellarium, kultura "modern" (CC BY-SA 4.0),
+        https://github.com/Stellarium/stellarium/blob/master/skycultures/modern/index.json
+        (stejné obrazce, jaké ukazuje Stellarium).
+Použití: python3 generuj_mapy.py <slozka_s_daty> <souhvezdi.json> <vystupni_slozka>
+         (slozka_s_daty obsahuje stars.6.json, stars.8.json a index.json ze Stellaria)
 """
 import json, math, sys, os
 
 data_dir, souhvezdi_path, out_dir = sys.argv[1:4]
 stars = json.load(open(os.path.join(data_dir, 'stars.6.json')))['features']
-lines = {f['id']: f['geometry']['coordinates'] for f in json.load(open(os.path.join(data_dir, 'constellations.lines.json')))['features']}
+hip = {f['id']: f['geometry']['coordinates'] for f in json.load(open(os.path.join(data_dir, 'stars.8.json')))['features']}
+stel = json.load(open(os.path.join(data_dir, 'index.json')))['constellations']
+lines = {c['id'].split()[-1]: [[hip[h] for h in l] for l in c['lines']] for c in stel}
 items = json.load(open(souhvezdi_path))['souhvezdi']
 
 def vec(ra, de):
@@ -47,6 +54,9 @@ for it in items:
         ps = [xy(p) for p in s]
         if all(ps):
             out.append('<polyline points="' + ' '.join(f'{x},{y}' for x, y in ps) + '" fill="none" stroke="#7fb6e8" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
+    for p in pts:  # každý vrchol spojnice dostane tečku, i když je hvězda slabá (např. Mira)
+        q = xy(p)
+        if q: out.append(f'<circle cx="{q[0]}" cy="{q[1]}" r="1.6" fill="#fff"/>')
     for f in sorted(stars, key=lambda f: -f['properties']['mag']):
         m = f['properties']['mag']
         if m > mag_limit: continue
