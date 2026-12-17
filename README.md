@@ -11,7 +11,7 @@ Aplikace: https://jasonstark.github.io/tester-souhvezdi/
 - `index.html` – celá aplikace
 - `souhvezdi.json` – data; nová souhvězdí přidáte jako další záznam
 - `mapy/` – mapky souhvězdí (SVG bez popisků)
-- `nastroje/generuj_mapy.py` – vygeneruje mapky pro nová souhvězdí (nenahrává se na web)
+- `nastroje/generuj_mapy.py` – vygeneruje mapky pro nová souhvězdí (pomocný skript, aplikace ho nepotřebuje)
 
 ## Přidání nového souhvězdí
 
