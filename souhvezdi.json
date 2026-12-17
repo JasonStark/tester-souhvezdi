@@ -1,0 +1,238 @@
+{
+ "poznamka": "Zima: podle seznamu kurzu AK I (souhvezdi_zima.pdf), 'Poux' opraveno na Pollux. Podzim: podle dokumentu 'Podzimní souhvězdí – návrh ke kontrole', potvrzeno uživatelem 2026-12-17 (brali/nebrali). Latinské názvy, genitivy a zkratky ověřeny proti IAU. 'varianty' = jiné uznávané zápisy (u hvězd i českých názvů).",
+ "hlaseni": {
+  "url": "https://docs.google.com/forms/d/e/1FAIpQLSfMG4pTRmDwyNUw3zDn_myixfFzT1KBR41OLG0rN2JpH1iLWg/viewform?usp=pp_url&entry.1171717854={otazka}&entry.1164258514={odpoved}&entry.2018593158={spravne}",
+  "popis": "Odkaz pro tlačítko Nahlásit chybu. Zástupci {otazka}, {odpoved}, {spravne} se nahradí. Prázdné = zobrazí se text ke zkopírování."
+ },
+ "sady": {
+  "zima": "Zimní obloha",
+  "podzim": "Podzimní obloha",
+  "jaro": "Jarní obloha",
+  "leto": "Letní obloha"
+ },
+ "souhvezdi": [
+  {
+   "id": "tau",
+   "sada": "zima",
+   "cesky": "Býk",
+   "latinsky": "Taurus",
+   "genitiv": "Tauri",
+   "zkratka": "Tau",
+   "hvezdy": [
+    "Aldebaran"
+   ],
+   "mapa": "mapy/tau.svg"
+  },
+  {
+   "id": "ori",
+   "sada": "zima",
+   "cesky": "Orion",
+   "latinsky": "Orion",
+   "genitiv": "Orionis",
+   "zkratka": "Ori",
+   "hvezdy": [
+    "Betelgeuse",
+    "Rigel"
+   ],
+   "varianty": {
+    "Betelgeuse": [
+     "Betelgeuze"
+    ]
+   },
+   "mapa": "mapy/ori.svg"
+  },
+  {
+   "id": "cma",
+   "sada": "zima",
+   "cesky": "Velký pes",
+   "latinsky": "Canis Major",
+   "genitiv": "Canis Majoris",
+   "zkratka": "CMa",
+   "hvezdy": [
+    "Sirius"
+   ],
+   "mapa": "mapy/cma.svg"
+  },
+  {
+   "id": "cmi",
+   "sada": "zima",
+   "cesky": "Malý pes",
+   "latinsky": "Canis Minor",
+   "genitiv": "Canis Minoris",
+   "zkratka": "CMi",
+   "hvezdy": [
+    "Procyon"
+   ],
+   "varianty": {
+    "Procyon": [
+     "Prokyon"
+    ]
+   },
+   "mapa": "mapy/cmi.svg"
+  },
+  {
+   "id": "gem",
+   "sada": "zima",
+   "cesky": "Blíženci",
+   "latinsky": "Gemini",
+   "genitiv": "Geminorum",
+   "zkratka": "Gem",
+   "hvezdy": [
+    "Pollux",
+    "Castor"
+   ],
+   "varianty": {
+    "Castor": [
+     "Kastor"
+    ]
+   },
+   "mapa": "mapy/gem.svg"
+  },
+  {
+   "id": "aur",
+   "sada": "zima",
+   "cesky": "Vozka",
+   "latinsky": "Auriga",
+   "genitiv": "Aurigae",
+   "zkratka": "Aur",
+   "hvezdy": [
+    "Capella"
+   ],
+   "varianty": {
+    "Capella": [
+     "Kapella"
+    ]
+   },
+   "mapa": "mapy/aur.svg"
+  },
+  {
+   "id": "lep",
+   "sada": "zima",
+   "cesky": "Zajíc",
+   "latinsky": "Lepus",
+   "genitiv": "Leporis",
+   "zkratka": "Lep",
+   "hvezdy": [],
+   "mapa": "mapy/lep.svg"
+  },
+  {
+   "id": "eri",
+   "sada": "zima",
+   "cesky": "Eridanus",
+   "latinsky": "Eridanus",
+   "genitiv": "Eridani",
+   "zkratka": "Eri",
+   "hvezdy": [],
+   "mapa": "mapy/eri.svg"
+  },
+  {
+   "id": "peg",
+   "sada": "podzim",
+   "cesky": "Pegas",
+   "latinsky": "Pegasus",
+   "genitiv": "Pegasi",
+   "zkratka": "Peg",
+   "hvezdy": [
+    "Markab",
+    "Scheat",
+    "Algenib"
+   ],
+   "mapa": "mapy/peg.svg"
+  },
+  {
+   "id": "and",
+   "sada": "podzim",
+   "cesky": "Andromeda",
+   "latinsky": "Andromeda",
+   "genitiv": "Andromedae",
+   "zkratka": "And",
+   "hvezdy": [
+    "Alpheratz",
+    "Mirach",
+    "Almach"
+   ],
+   "mapa": "mapy/and.svg"
+  },
+  {
+   "id": "cas",
+   "sada": "podzim",
+   "cesky": "Kasiopeja",
+   "latinsky": "Cassiopeia",
+   "genitiv": "Cassiopeiae",
+   "zkratka": "Cas",
+   "hvezdy": [
+    "Schedar"
+   ],
+   "varianty": {
+    "Kasiopeja": [
+     "Kassiopeja",
+     "Kasiopea"
+    ]
+   },
+   "mapa": "mapy/cas.svg"
+  },
+  {
+   "id": "per",
+   "sada": "podzim",
+   "cesky": "Perseus",
+   "latinsky": "Perseus",
+   "genitiv": "Persei",
+   "zkratka": "Per",
+   "hvezdy": [
+    "Mirfak",
+    "Algol"
+   ],
+   "mapa": "mapy/per.svg"
+  },
+  {
+   "id": "psc",
+   "sada": "podzim",
+   "cesky": "Ryby",
+   "latinsky": "Pisces",
+   "genitiv": "Piscium",
+   "zkratka": "Psc",
+   "hvezdy": [],
+   "mapa": "mapy/psc.svg"
+  },
+  {
+   "id": "cet",
+   "sada": "podzim",
+   "cesky": "Velryba",
+   "latinsky": "Cetus",
+   "genitiv": "Ceti",
+   "zkratka": "Cet",
+   "hvezdy": [
+    "Mira",
+    "Diphda"
+   ],
+   "mapa": "mapy/cet.svg"
+  },
+  {
+   "id": "aqr",
+   "sada": "podzim",
+   "cesky": "Vodnář",
+   "latinsky": "Aquarius",
+   "genitiv": "Aquarii",
+   "zkratka": "Aqr",
+   "hvezdy": [],
+   "mapa": "mapy/aqr.svg"
+  },
+  {
+   "id": "cep",
+   "sada": "podzim",
+   "cesky": "Cefeus",
+   "latinsky": "Cepheus",
+   "genitiv": "Cephei",
+   "zkratka": "Cep",
+   "hvezdy": [
+    "Alderamin"
+   ],
+   "varianty": {
+    "Cefeus": [
+     "Kefeus"
+    ]
+   },
+   "mapa": "mapy/cep.svg"
+  }
+ ]
+}

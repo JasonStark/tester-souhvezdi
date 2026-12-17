@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tester souhvězdí</title>
+<meta name="claude:search" content="Kvíz na učení souhvězdí noční oblohy: český a latinský název, genitiv, zkratka, jasné hvězdy a poznávání souhvězdí z mapky. Odpovídá se výběrem ze čtyř možností nebo psaním, chyby se vracejí častěji a na konci je výsledek s přehledem chyb. Tmavá noční obloha s hvězdnými mapkami. Flashcards, procvičování, test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0f2b;--bg2:#161a3d;--line:#2b3166;--ink:#eef0ff;--mute:#a9aed6;--acc:#8fd3ff;--ok:#5fe0a0;--bad:#ff8a7a;--warn:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Jost,Inter,sans-serif;font-weight:500;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,50px)}
+h2{font-size:clamp(22px,4vw,30px)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 16px;min-height:44px}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);color:#0b0d24;border-color:var(--acc);font-weight:600}
+.primary:hover{filter:brightness(1.08)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+[hidden]{display:none!important}
+
+/* úvod */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.heromap{width:100%;aspect-ratio:1;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--line);background:#0b0d24}
+.heromap svg,.map svg{width:100%;height:100%;display:block}
+.hero p{max-width:46ch}
+fieldset{border:0;padding:0;margin:20px 0 0}
+legend{font-weight:600;margin-bottom:8px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chips input{accent-color:var(--acc);width:18px;height:18px;margin:0}
+.chips label:has(input:checked){border-color:var(--acc);background:#1d2656}
+.chips label:has(input:disabled){opacity:.45;cursor:not-allowed}
+.start{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.start .primary{font-size:18px;padding:12px 28px}
+.err{background:#3a1820;border:1px solid var(--bad);border-radius:12px;padding:12px 16px;margin-top:16px}
+
+/* otázka */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.track{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin-bottom:22px}
+.track i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.q{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.q.withmap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.map{border-radius:20px;overflow:hidden;aspect-ratio:1;box-shadow:0 0 0 1px var(--line);background:#0b0d24}
+.qtext{font-family:Jost,Inter,sans-serif;font-size:clamp(22px,4vw,30px);line-height:1.2;margin:4px 0 18px}
+.qtext b{color:var(--acc);font-weight:500}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opts button{text-align:left;padding:14px 16px;font-size:17px;display:flex;gap:10px;align-items:center}
+.opts button kbd{font:12px Inter,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.opts button.ok{border-color:var(--ok);background:#143d2c}
+.opts button.bad{border-color:var(--bad);background:#43201f}
+.opts button:disabled{cursor:default}
+.typed{display:flex;gap:10px}
+.nevim{margin-top:10px}.nevim button{color:var(--mute)}
+.typed input{flex:1;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);min-height:48px}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:var(--bg2)}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}.fb.almost{border-color:var(--warn)}
+.fb strong{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}.fb.almost strong{color:var(--warn)}
+.next{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.report{background:none;border-color:transparent;color:var(--mute);font-size:14px;padding:8px 4px;text-decoration:underline}
+a.report{display:inline-flex;align-items:center;min-height:44px}
+.report:hover{color:var(--ink);border-color:transparent}
+.repbox{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.repbox pre{white-space:pre-wrap;margin:8px 0;font:13px/1.5 Inter,sans-serif;color:var(--mute)}
+
+/* výsledek */
+.score{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin:10px 0 24px}
+.score .big{font-family:Jost,sans-serif;font-size:clamp(56px,12vw,96px);line-height:1;color:var(--acc)}
+.score .pct{font-size:24px}
+.rows{display:grid;gap:8px;margin:12px 0 28px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.row .b{height:12px;background:var(--bg2);border-radius:6px;overflow:hidden}
+.row .b i{display:block;height:100%;border-radius:6px}
+.row span:last-child{text-align:right;color:var(--mute)}
+.mist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.mist li{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:12px 16px}
+.mist .yours{color:var(--bad)}.mist .right{color:var(--ok)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}
+footer a{color:var(--mute)}
+
+@media(max-width:700px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .heromap{max-width:340px;order:-1;margin:0 auto}
+  .q.withmap{grid-template-columns:minmax(0,1fr)}
+  .q.withmap .map{max-width:380px;width:100%;margin:0 auto}
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:minmax(0,9em) minmax(0,1fr) 4em}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="uvod">
+    <div class="hero">
+      <div>
+        <h1>Tester souhvězdí</h1>
+        <p class="mute">Latinské názvy, genitivy, zkratky, jasné hvězdy a poznávání z mapky. Chyby se vracejí častěji, dokud je neumíte.</p>
+        <form id="nastaveni">
+          <fieldset><legend>Obloha</legend><div class="chips" id="sady"></div></fieldset>
+          <fieldset><legend>Režim</legend><div class="chips">
+            <label><input type="radio" name="rezim" id="r-psani" value="psani" checked> Psaná odpověď</label>
+            <label><input type="radio" name="rezim" id="r-vyber" value="vyber"> Výběr ze 4</label>
+            <label><input type="radio" name="rezim" id="r-mix" value="mix"> Mix</label>
+          </div></fieldset>
+          <fieldset><legend>Počet otázek</legend><div class="chips">
+            <label><input type="radio" name="pocet" id="p10" value="10"> 10</label>
+            <label><input type="radio" name="pocet" id="p20" value="20" checked> 20</label>
+            <label><input type="radio" name="pocet" id="p30" value="30"> 30</label>
+          </div></fieldset>
+          <fieldset><div class="chips">
+            <label><input type="checkbox" id="jenmapy"> Jen mapky, každé souhvězdí jednou <span class="mute small" id="pocetmap"></span></label>
+            <label><input type="checkbox" id="jenchyby"> Jen moje chyby <span class="mute small" id="pocetchyb"></span></label>
+          </div></fieldset>
+          <div class="start">
+            <button type="submit" class="primary">Začít test</button>
+            <button type="button" id="smazat" class="small">Vymazat historii chyb</button>
+          </div>
+          <p id="hlaska" class="err" hidden></p>
+        </form>
+      </div>
+      <div class="heromap" id="heromap" role="img" aria-label="Hvězdná mapka souhvězdí Orion"></div>
+    </div>
+  </section>
+
+  <section id="test" hidden>
+    <div class="bar"><span id="pozice" class="mute"></span><button type="button" id="konec" class="small">Ukončit test</button></div>
+    <div class="track"><i id="prubeh"></i></div>
+    <div id="otazka"></div>
+  </section>
+
+  <section id="vysledek" hidden></section>
+
+  <footer>Data podle seznamu kurzu, ověřená proti seznamu souhvězdí IAU. Mapky vygenerované z dat <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> (BSD licence, katalog Hipparcos). Historie chyb se ukládá jen v tomto prohlížeči.</footer>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lev = (a, b) => {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+
+const TYPY = {
+  1: 'Český → latinský název',
+  2: 'Latinský → český název',
+  3: 'Genitiv',
+  4: 'Zkratka (z názvu)',
+  5: 'Název (ze zkratky)',
+  6: 'Hvězda v souhvězdí',
+  7: 'Souhvězdí podle hvězdy',
+  8: 'Genitiv podle hvězdy',
+  9: 'Poznej z mapky'
+};
+const KLIC = 'souhvezdi.vahy.v1';
+let DATA = null, VSE = [];
+const MAPY = {}; /* id souhvězdí -> SVG text, načteno předem (vkládá se přímo do stránky) */
+let S = { obrazovka: 'uvod', otazky: [], i: 0, odpovedi: [], hotovo: false };
+
+const nactiVahy = () => { try { return JSON.parse(localStorage.getItem(KLIC)) || {}; } catch { return {}; } };
+const ulozVahy = v => { try { localStorage.setItem(KLIC, JSON.stringify(v)); } catch {} };
+
+/* ---------- data ---------- */
+function zkontroluj(list) {
+  const povinne = ['id','sada','cesky','latinsky','genitiv','zkratka','hvezdy','mapa'];
+  const chyby = [];
+  list.forEach((s, n) => {
+    const chybi = povinne.filter(k => s[k] === undefined || s[k] === '');
+    if (chybi.length) chyby.push(`Záznam č. ${n + 1} (${s.cesky || s.id || '?'}): chybí ${chybi.join(', ')}`);
+    else if (!Array.isArray(s.hvezdy)) chyby.push(`Záznam ${s.cesky}: „hvezdy“ musí být seznam`);
+  });
+  return chyby;
+}
+
+/* všechny možné otázky pro vybraná souhvězdí */
+function polozky(list) {
+  const out = [];
+  for (const s of list) {
+    const stejne = norm(s.cesky) === norm(s.latinsky);
+    if (!stejne) { out.push({s, t: 1}); out.push({s, t: 2}); }
+    out.push({s, t: 3}, {s, t: 4}, {s, t: 5});
+    if (s.hvezdy.length) out.push({s, t: 6});
+    for (const h of s.hvezdy) out.push({s, t: 7, h}, {s, t: 8, h});
+    if (MAPY[s.id]) out.push({s, t: 9});
+  }
+  out.forEach(p => p.klic = `${p.s.id}:${p.t}${p.h ? ':' + p.h : ''}`);
+  return out;
+}
+
+/* otázka: text, správné odpovědi, pole pro špatné možnosti; uznávají se i varianty zápisu z dat */
+function sestav(p) {
+  const q = sestav0(p), v = p.s.varianty || {};
+  q.uznat = [...new Set(q.uznat.flatMap(x => [x, ...(v[x] || [])]))];
+  return q;
+}
+function sestav0(p) {
+  const s = p.s, b = x => `<b>${esc(x)}</b>`;
+  const varianty = h => [h, ...((s.varianty || {})[h] || [])];
+  switch (p.t) {
+    case 1: return { html: `Jaké je latinské jméno souhvězdí ${b(s.cesky)}?`, spravne: s.latinsky, uznat: [s.latinsky], pole: 'latinsky' };
+    case 2: return { html: `Které souhvězdí se latinsky jmenuje ${b(s.latinsky)}?`, spravne: s.cesky, uznat: [s.cesky], pole: 'cesky' };
+    case 3: return { html: `Jaký je genitiv souhvězdí ${b(s.latinsky)} (${esc(s.cesky)})?`, spravne: s.genitiv, uznat: [s.genitiv], pole: 'genitiv' };
+    case 4: return { html: `Jaká je zkratka souhvězdí ${b(s.cesky)}?`, spravne: s.zkratka, uznat: [s.zkratka], pole: 'zkratka', velikost: true };
+    case 5: return { html: `Které souhvězdí má zkratku ${b(s.zkratka)}?`, spravne: s.cesky, uznat: [s.cesky, s.latinsky], pole: 'cesky' };
+    case 6: return { html: `Která jasná hvězda leží v souhvězdí ${b(s.cesky)}?` + (s.hvezdy.length > 1 ? ' <span class="mute small">(stačí jedna)</span>' : ''),
+                     spravne: s.hvezdy.join(' / '), uznat: s.hvezdy.flatMap(varianty), pole: 'hvezda' };
+    case 7: return { html: `Ve kterém souhvězdí leží hvězda ${b(p.h)}?`, spravne: s.cesky, uznat: [s.cesky, s.latinsky], pole: 'cesky' };
+    case 8: return { html: `Doplňte genitiv: hvězda ${b(p.h)} patří do souhvězdí ___`, spravne: s.genitiv, uznat: [s.genitiv], pole: 'genitiv' };
+    case 9: return { html: 'Které souhvězdí je na mapce?', spravne: s.cesky, uznat: [s.cesky, s.latinsky], pole: 'cesky', mapa: s.id };
+  }
+}
+
+function moznosti(p, q, zdroj) {
+  const hodnota = x => q.pole === 'hvezda' ? x.hvezdy : [x[q.pole]];
+  const spravna = q.pole === 'hvezda' ? p.s.hvezdy[Math.floor(Math.random() * p.s.hvezdy.length)] : q.spravne;
+  const zakaz = new Set(q.uznat.map(norm));
+  let kand = [...new Set(zdroj.filter(x => x.id !== p.s.id).flatMap(hodnota))].filter(v => v && !zakaz.has(norm(v)));
+  if (kand.length < 3) kand = [...new Set(VSE.filter(x => x.id !== p.s.id).flatMap(hodnota))].filter(v => v && !zakaz.has(norm(v)));
+  /* podobné odpovědi (CMa / CMi, Canis Major / Minor) mají přednost */
+  const pref = v => { const a = norm(v), c = norm(spravna); let k = 0; while (k < a.length && a[k] === c[k]) k++; return k >= 2 ? k : 0; };
+  kand = shuffle(kand).sort((x, y) => pref(y) - pref(x)).slice(0, 3);
+  return shuffle([spravna, ...kand]);
+}
+
+/* vážený los: chyby mají vyšší váhu, max. 3 otázky na souhvězdí, ne dvakrát za sebou */
+function losuj(pool, n, vahy) {
+  const vyber = [], pocty = {};
+  let zbyva = pool.slice();
+  n = Math.min(n, pool.length);
+  while (vyber.length < n && zbyva.length) {
+    const posl = vyber.length ? vyber[vyber.length - 1].s.id : null;
+    let kand = zbyva.filter(p => p.s.id !== posl && (pocty[p.s.id] || 0) < 3);
+    if (!kand.length) kand = zbyva.filter(p => p.s.id !== posl);
+    if (!kand.length) kand = zbyva;
+    const w = kand.map(p => (vahy[p.klic] || 1) * (p.t === 9 ? 2 : 1)) /* mapky s dvojnásobnou šancí, ať jich není málo */, sum = w.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum, k = 0;
+    while (r >= w[k] && k < w.length - 1) { r -= w[k]; k++; }
+    const p = kand[k];
+    vyber.push(p); pocty[p.s.id] = (pocty[p.s.id] || 0) + 1;
+    zbyva = zbyva.filter(x => x !== p);
+  }
+  return vyber;
+}
+
+/* ---------- obrazovky ---------- */
+function ukaz(kde) {
+  S.obrazovka = kde;
+  for (const id of ['uvod', 'test', 'vysledek']) $(id).hidden = id !== kde;
+  window.scrollTo(0, 0);
+}
+
+function vybraneSady() { return [...document.querySelectorAll('#sady input:checked')].map(i => i.value); }
+
+function obnovUvod() {
+  const vahy = nactiVahy();
+  const pool = polozky(VSE.filter(s => vybraneSady().includes(s.sada)));
+  const chyb = pool.filter(p => (vahy[p.klic] || 1) > 1).length;
+  $('pocetchyb').textContent = chyb ? `(${chyb} k opakování)` : '(zatím žádné)';
+  const map = VSE.filter(s => vybraneSady().includes(s.sada) && MAPY[s.id]).length;
+  $('pocetmap').textContent = `(${map} otázek)`;
+  for (const i of document.querySelectorAll('input[name=pocet]')) i.disabled = $('jenmapy').checked;
+  $('jenchyby').disabled = !chyb;
+  if (!chyb) $('jenchyby').checked = false;
+}
+
+function start(e) {
+  e && e.preventDefault();
+  $('hlaska').hidden = true;
+  const sady = vybraneSady();
+  if (!sady.length) return chyba('Vyberte aspoň jednu oblohu.');
+  const zdroj = VSE.filter(s => sady.includes(s.sada));
+  const vahy = nactiVahy();
+  let pool = polozky(zdroj);
+  const mapy = $('jenmapy').checked;
+  if (mapy) pool = pool.filter(p => p.t === 9);
+  if ($('jenchyby').checked) pool = pool.filter(p => (vahy[p.klic] || 1) > 1);
+  if (!pool.length) return chyba(mapy ? 'Žádné mapky k procvičení.' : 'Nejsou žádné otázky k procvičení.');
+  const rezim0 = document.querySelector('input[name=rezim]:checked').value;
+  /* režim mapek: každé souhvězdí právě jednou, v náhodném pořadí, počet = velikost sady */
+  if (mapy) return spust(shuffle(pool), rezim0, sady);
+  const n = +document.querySelector('input[name=pocet]:checked').value;
+  const rezim = document.querySelector('input[name=rezim]:checked').value;
+  spust(losuj(pool, n, vahy), rezim, sady);
+}
+
+function spust(vybrane, rezim, sady) {
+  const zdroj = VSE.filter(s => sady.includes(s.sada));
+  S.otazky = vybrane.map(p => {
+    const q = sestav(p);
+    const r = rezim === 'mix' ? (Math.random() < .5 ? 'vyber' : 'psani') : rezim;
+    return { klic: p.klic, sid: p.s.id, t: p.t, h: p.h || null, html: q.html, spravne: q.spravne, uznat: q.uznat, velikost: !!q.velikost,
+             mapa: q.mapa || null, rot: Math.round(Math.random() * 40 - 20), rezim: r,
+             moznosti: r === 'vyber' ? moznosti(p, q, zdroj) : null };
+  });
+  S.i = 0; S.odpovedi = []; S.hotovo = false; S.rezim = rezim; S.sady = sady;
+  ukaz('test'); kresliOtazku();
+}
+
+function chyba(t) { $('hlaska').textContent = t; $('hlaska').hidden = false; }
+
+function kresliOtazku() {
+  const q = S.otazky[S.i], n = S.otazky.length, odp = S.odpovedi[S.i];
+  $('pozice').textContent = `Otázka ${S.i + 1} / ${n}`;
+  $('prubeh').style.width = `${(S.i + (odp ? 1 : 0)) / n * 100}%`;
+  const mapa = q.mapa && MAPY[q.mapa] ? `<div class="map" role="img" aria-label="Hvězdná mapka bez popisků"><div style="width:100%;height:100%;transform:rotate(${q.rot}deg) scale(1.2)">${MAPY[q.mapa]}</div></div>` : '';
+  let telo;
+  if (q.rezim === 'vyber') {
+    telo = `<div class="opts">${q.moznosti.map((m, k) => {
+      let cls = '';
+      if (odp) { if (jeSpravne(q, m).ok) cls = 'ok'; else if (odp.text === m) cls = 'bad'; }
+      return `<button type="button" data-k="${k}" class="${cls}" ${odp ? 'disabled' : ''}><kbd>${k + 1}</kbd>${esc(m)}</button>`;
+    }).join('')}</div>`;
+  } else {
+    telo = `<form class="typed" id="psani"><input id="odpoved" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Vaše odpověď" placeholder="Napište odpověď" ${odp ? 'disabled' : ''} value="${odp ? esc(odp.text) : ''}"><button class="primary" ${odp ? 'disabled' : ''}>Ověřit</button></form>`;
+  }
+  if (!odp) telo += `<div class="nevim"><button type="button" id="nevim" class="small">Nevím</button></div>`;
+  let fb = '';
+  if (odp) {
+    const nadpis = odp.text === '(nevím)' ? 'Nevadí, tady je odpověď' : { ok: 'Správně', bad: 'Špatně', almost: 'Skoro správně' }[odp.stav];
+    const ukaz = odp.stav === 'ok' && !odp.pozn ? '' : `Správně: <b>${esc(q.spravne)}</b>`;
+    fb = `<div class="fb ${odp.stav}"><strong>${nadpis}</strong>${ukaz}${odp.pozn ? `<div class="small">${esc(odp.pozn)}</div>` : ''}</div>
+          <div class="next">${odkazHlaseni() ? `<a class="report" href="${esc(odkazHlaseni())}" target="_blank" rel="noopener">Nahlásit chybu v otázce</a>` : '<button type="button" class="report" id="nahlasit">Nahlásit chybu v otázce</button>'}<button type="button" class="primary" id="dalsi">${S.i + 1 < n ? 'Další otázka' : 'Zobrazit výsledek'}</button></div>`;
+  }
+  $('otazka').innerHTML = `<div class="q ${mapa ? 'withmap' : ''}">${mapa}<div><p class="mute small">${esc(TYPY[q.t])}${q.rezim === 'vyber' ? '' : ' · napište'}</p><p class="qtext">${q.html}</p>${telo}${fb}</div></div>`;
+  if (odp) $('dalsi').focus();
+  /* na dotykových zařízeních se pole nefokusuje samo, jinak by vyskočila klávesnice přes půl obrazovky */
+  else if (q.rezim === 'psani' && !matchMedia('(pointer: coarse)').matches) $('odpoved').focus({preventScroll: true});
+}
+
+function jeSpravne(q, text) {
+  const t = norm(text);
+  if (!t) return { ok: false, stav: 'bad' };
+  for (const u of q.uznat) {
+    if (norm(u) === t) {
+      if (q.velikost && text.trim() !== u) return { ok: true, stav: 'ok', pozn: `Pozor na velikost písmen: správný zápis je ${u}.` };
+      return { ok: true, stav: 'ok' };
+    }
+  }
+  for (const u of q.uznat) {
+    if (norm(u).length >= 6 && lev(norm(u), t) === 1) return { ok: true, stav: 'almost', pozn: `Překlep: správně se píše ${u}. Uznáno, ale otázka se bude opakovat.` };
+  }
+  return { ok: false, stav: 'bad' };
+}
+
+function odpovez(text, nevim) {
+  if (S.odpovedi[S.i]) return;
+  const q = S.otazky[S.i], r = nevim ? { ok: false, stav: 'bad' } : jeSpravne(q, text);
+  S.odpovedi[S.i] = { text: nevim ? '(nevím)' : text, stav: r.stav, ok: r.ok, pozn: r.pozn || '' };
+  const vahy = nactiVahy(), w = vahy[q.klic] || 1;
+  vahy[q.klic] = r.stav === 'bad' ? w + 3 : r.stav === 'almost' ? w + 1 : Math.max(1, w - 1);
+  if (vahy[q.klic] === 1) delete vahy[q.klic];
+  ulozVahy(vahy);
+  kresliOtazku();
+}
+
+/* Hlášení chyby: cíl je jedna hodnota "hlaseni.url" v souhvezdi.json se zástupci {otazka}, {odpoved}, {spravne}.
+   Dokud není vyplněná, ukáže se text ke zkopírování. */
+function odkazHlaseni() {
+  const url = (DATA.hlaseni && DATA.hlaseni.url) || '';
+  if (!url) return '';
+  const q = S.otazky[S.i], a = S.odpovedi[S.i] || {}, enc = encodeURIComponent;
+  const otazka = (q.mapa ? '[mapka: ' + q.sid + '] ' : '') + q.html.replace(/<[^>]+>/g, '');
+  return url.replace('{otazka}', enc(otazka)).replace('{odpoved}', enc(a.text || '')).replace('{spravne}', enc(q.spravne));
+}
+function nahlasit() {
+  if ($('repbox')) return;
+  const q = S.otazky[S.i], a = S.odpovedi[S.i] || {};
+  const otazka = (q.mapa ? '[mapka: ' + q.sid + '] ' : '') + q.html.replace(/<[^>]+>/g, '');
+  const text = `Otázka: ${otazka}\nMoje odpověď: ${a.text || ''}\nSprávně podle aplikace: ${q.spravne}\nCo je špatně: `;
+  const url = (DATA.hlaseni && DATA.hlaseni.url) || '';
+  if (url) {
+    const enc = encodeURIComponent;
+    const cil = url.replace('{otazka}', enc(otazka)).replace('{odpoved}', enc(a.text || '')).replace('{spravne}', enc(q.spravne));
+    $('nahlasit').insertAdjacentHTML('afterend', `<a class="report" href="${esc(cil)}" target="_blank" rel="noopener">Otevřít formulář pro nahlášení</a>`);
+    $('nahlasit').remove();
+    return;
+  }
+  $('dalsi').parentElement.insertAdjacentHTML('afterend', `<div class="repbox" id="repbox">Hlášení zatím nemá kam odejít. Zkopírujte text a pošlete ho autorovi aplikace.<pre id="reptext">${esc(text)}</pre><button type="button" id="kopirovat" class="small">Zkopírovat</button></div>`);
+}
+
+function dalsi() {
+  if (S.i + 1 < S.otazky.length) { S.i++; kresliOtazku(); }
+  else vysledek();
+}
+
+function vysledek() {
+  S.hotovo = true;
+  const zodp = S.otazky.map((q, k) => ({ q, a: S.odpovedi[k] })).filter(x => x.a);
+  const ok = zodp.filter(x => x.a.ok).length, n = zodp.length;
+  const pct = n ? Math.round(ok / n * 100) : 0;
+  const podleTypu = {};
+  for (const x of zodp) { const p = podleTypu[x.q.t] ||= { ok: 0, n: 0 }; p.n++; if (x.a.ok) p.ok++; }
+  const radky = Object.keys(podleTypu).sort((a, b) => podleTypu[a].ok / podleTypu[a].n - podleTypu[b].ok / podleTypu[b].n).map(t => {
+    const p = podleTypu[t], v = Math.round(p.ok / p.n * 100);
+    const barva = v >= 80 ? 'var(--ok)' : v >= 50 ? 'var(--warn)' : 'var(--bad)';
+    return `<div class="row"><span>${esc(TYPY[t])}</span><div class="b"><i style="width:${Math.max(v, 3)}%;background:${barva}"></i></div><span>${p.ok}/${p.n}</span></div>`;
+  }).join('');
+  const chyby = zodp.filter(x => x.a.stav !== 'ok');
+  const seznam = chyby.map(x => `<li><div>${x.q.mapa ? 'Mapka: ' : ''}${x.q.html}</div>
+      <div class="small">Vaše odpověď: <span class="yours">${esc(x.a.text || '(prázdné)')}</span> · Správně: <span class="right">${esc(x.q.spravne)}</span></div></li>`).join('');
+  const hodnoceni = pct >= 90 ? 'Výborně, tohle umíte.' : pct >= 70 ? 'Dobré, chyby se budou vracet, dokud je neopravíte.' : 'Ještě to chce trénink. Chyby se budou vracet častěji.';
+  $('vysledek').innerHTML = `<h2>Výsledek testu</h2>
+    <div class="score"><span class="big">${ok}/${n}</span><span class="pct">${pct} %</span><span class="mute">${hodnoceni}</span></div>
+    ${n ? `<h3>Úspěšnost podle typu otázky</h3><div class="rows">${radky}</div>` : ''}
+    <h3>${chyby.length ? `Chyby a překlepy (${chyby.length})` : 'Bez chyb'}</h3>
+    ${chyby.length ? `<ul class="mist">${seznam}</ul>` : '<p class="mute">Všechno správně.</p>'}
+    <div class="actions">
+      ${chyby.length ? '<button type="button" class="primary" id="opakovat">Procvičit tyto chyby</button>' : ''}
+      <button type="button" id="novy" class="${chyby.length ? '' : 'primary'}">Nový test</button>
+      <button type="button" id="domu">Nastavení</button>
+    </div>`;
+  ukaz('vysledek');
+  const ch = $('opakovat');
+  if (ch) ch.onclick = () => {
+    const vse = polozky(VSE), mapa = Object.fromEntries(vse.map(p => [p.klic, p]));
+    spust(shuffle(chyby.map(x => mapa[x.q.klic]).filter(Boolean)), S.rezim, S.sady);
+  };
+  $('novy').onclick = () => start();
+  $('domu').onclick = () => { obnovUvod(); ukaz('uvod'); };
+}
+
+/* ---------- události ---------- */
+$('nastaveni').addEventListener('submit', start);
+$('sady').addEventListener('change', obnovUvod);
+$('jenmapy').addEventListener('change', obnovUvod);
+$('konec').onclick = () => { if (S.odpovedi.filter(Boolean).length) vysledek(); else { obnovUvod(); ukaz('uvod'); } };
+let potvrd = false;
+$('smazat').onclick = () => {
+  if (!potvrd) { potvrd = true; $('smazat').textContent = 'Opravdu vymazat?'; setTimeout(() => { potvrd = false; $('smazat').textContent = 'Vymazat historii chyb'; }, 4000); return; }
+  ulozVahy({}); potvrd = false; $('smazat').textContent = 'Historie vymazána'; obnovUvod();
+};
+$('otazka').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]');
+  if (b && !b.disabled) odpovez(S.otazky[S.i].moznosti[+b.dataset.k]);
+  if (e.target.id === 'dalsi') dalsi();
+  if (e.target.id === 'nahlasit') nahlasit();
+  if (e.target.id === 'nevim') odpovez('', true);
+  if (e.target.id === 'kopirovat') navigator.clipboard?.writeText($('reptext').textContent).then(() => e.target.textContent = 'Zkopírováno', () => e.target.textContent = 'Kopírování se nepovedlo, označte text ručně');
+});
+$('otazka').addEventListener('submit', e => { e.preventDefault(); const v = $('odpoved').value; if (v.trim()) odpovez(v); });
+document.addEventListener('keydown', e => {
+  if (S.obrazovka !== 'test' || e.target.tagName === 'INPUT') return;
+  const q = S.otazky[S.i];
+  if (!S.odpovedi[S.i] && q.rezim === 'vyber' && /^[1-4]$/.test(e.key)) odpovez(q.moznosti[+e.key - 1]);
+  else if (S.odpovedi[S.i] && e.key === 'Enter' && document.activeElement?.id !== 'dalsi') { e.preventDefault(); dalsi(); }
+});
+
+/* ---------- start ---------- */
+function obnovStav(d) {
+  if (d && d.obrazovka && d.otazky && d.otazky.length) {
+    S = d;
+    if (S.obrazovka === 'test') { ukaz('test'); kresliOtazku(); }
+    else if (S.obrazovka === 'vysledek') vysledek();
+  }
+}
+
+/* SVG se vkládá jako element (ne <img>), protože některá prostředí obrázky ze souborů neuvolní; bere se jen <svg> bez skriptů */
+const nactiMapu = s => fetch(s.mapa).then(r => r.ok ? r.text() : null).then(t => {
+  if (!t) return;
+  const svg = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
+  if (svg.nodeName !== 'svg' || svg.querySelector('script,foreignObject')) return;
+  [...svg.attributes].filter(a => a.name.startsWith('on')).forEach(a => svg.removeAttribute(a.name));
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  MAPY[s.id] = new XMLSerializer().serializeToString(svg);
+}).catch(() => {});
+
+fetch('souhvezdi.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async d => {
+  DATA = d; VSE = d.souhvezdi || [];
+  const chyby = zkontroluj(VSE);
+  if (chyby.length) { chyba('Chyba v datech: ' + chyby.join('; ')); VSE = VSE.filter((s, n) => !zkontroluj([s]).length); }
+  await Promise.all(VSE.map(nactiMapu));
+  const bezMapy = VSE.filter(s => !MAPY[s.id]).map(s => s.cesky);
+  if (bezMapy.length) chyba('Nepodařilo se načíst mapky: ' + bezMapy.join(', ') + '. Otázky s mapkou pro ně vynechávám.');
+  if (MAPY.ori) $('heromap').innerHTML = MAPY.ori;
+  const maji = new Set(VSE.map(s => s.sada));
+  $('sady').innerHTML = Object.entries(d.sady || {}).map(([k, nazev]) => {
+    const pocet = VSE.filter(s => s.sada === k).length;
+    return `<label><input type="checkbox" value="${esc(k)}" id="sada-${esc(k)}" ${maji.has(k) ? 'checked' : 'disabled'}> ${esc(nazev)} <span class="mute small">${pocet ? pocet : 'brzy'}</span></label>`;
+  }).join('');
+  obnovUvod();
+  const hot = window.claude?.hot;
+  if (hot) { hot.snapshot(() => S); hot.ready ? hot.ready(obnovStav) : obnovStav(hot.data); }
+}).catch(err => chyba('Nepodařilo se načíst data (souhvezdi.json). Aplikaci je potřeba otevřít přes webový server, ne jako soubor z disku.'));
+}
+</script>
+</body>
+</html>
