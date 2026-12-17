@@ -2,24 +2,16 @@
 
 Statická webová aplikace na procvičování souhvězdí (HTML + JavaScript, žádný server).
 
+Aplikace: https://jasonstark.github.io/tester-souhvezdi/
+
+Úpravy dat: v repozitáři otevřete `souhvezdi.json`, klikněte na tužku, upravte a uložte. Web se obnoví sám do pár minut.
+
 ## Soubory
 
 - `index.html` – celá aplikace
 - `souhvezdi.json` – data; nová souhvězdí přidáte jako další záznam
 - `mapy/` – mapky souhvězdí (SVG bez popisků)
 - `nastroje/generuj_mapy.py` – vygeneruje mapky pro nová souhvězdí (nenahrává se na web)
-
-## Zveřejnění na GitHub Pages (zdarma)
-
-Návštěvníci žádný účet nepotřebují, stačí jim odkaz. Účet potřebujete jen vy, abyste stránku nahrál.
-
-1. Založte si účet na github.com.
-2. Vytvořte nový repozitář (tlačítko New), například `tester-souhvezdi`, typ **Public**. Na bezplatném účtu GitHub Pages fungují jen u veřejných repozitářů.
-3. V repozitáři klikněte na „uploading an existing file“ a přetáhněte `index.html`, `souhvezdi.json` a celou složku `mapy`. Potvrďte tlačítkem Commit changes.
-4. Otevřete Settings → Pages. U „Source“ zvolte „Deploy from a branch“, větev `main`, složku `/ (root)` a dejte Save.
-5. Po 1–2 minutách bude aplikace na adrese `https://<vaše-jméno>.github.io/tester-souhvezdi/`.
-
-Aktualizace dat: v repozitáři otevřete `souhvezdi.json`, klikněte na tužku, upravte a uložte. Web se obnoví sám.
 
 ## Přidání nového souhvězdí
 
